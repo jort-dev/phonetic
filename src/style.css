@@ -1,0 +1,397 @@
+@font-face {
+  font-family: Merriweather;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url(./assets/merriweather-latin.woff2) format("woff2");
+}
+
+:root {
+  --theme: #388e3c;
+  --theme-dark: #2e7d32;
+  --tint: #f1f7f1;
+  --line: #dfe5df;
+  --muted: #5f665f;
+  --red: #b3402e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: white;
+  color: #1c211c;
+  font-family: Merriweather, serif;
+  font-weight: 300;
+  line-height: 1.6;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--theme);
+  outline-offset: 2px;
+}
+
+.quiet {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.link {
+  color: var(--theme-dark);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.link:hover {
+  text-decoration-thickness: 2px;
+}
+
+.button {
+  padding: 0.2rem 0.7rem;
+  border-radius: 0.4rem;
+  background: var(--theme);
+  color: white;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.button:hover {
+  background: var(--theme-dark);
+}
+
+/* The main screen never scrolls, so swiping up can open the index */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  max-width: 28rem;
+  height: 100dvh;
+  margin: auto;
+  padding: clamp(0.75rem, 5vh, 3rem) 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+  touch-action: none;
+}
+
+.top a {
+  display: block;
+  width: fit-content;
+  margin: auto;
+}
+
+.top img {
+  display: block;
+  width: min(300px, 60vw);
+  height: auto;
+}
+
+.bar {
+  display: flex;
+  align-items: baseline;
+  gap: 1.25rem;
+  margin-top: clamp(0.5rem, 3vh, 2rem);
+}
+
+h1 {
+  margin-right: auto;
+  font-size: 1.75rem;
+}
+
+main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+}
+
+.status button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+}
+
+.card {
+  border-radius: 0.5rem;
+  box-shadow: 0 0 4rem rgb(56 142 60 / 0.16);
+}
+
+.letter {
+  display: grid;
+  flex: 0 1 24rem;
+  place-items: center;
+  margin-bottom: 1rem;
+  font-size: 8rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.letter:active {
+  background: var(--tint);
+}
+
+.answer {
+  color: var(--theme-dark);
+  font-size: min(3.25rem, 12vw); /* NOVEMBER has to fit */
+  text-transform: uppercase;
+}
+
+.message {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+  margin-bottom: 15vh;
+  padding: 2rem 1.5rem;
+  text-align: center;
+}
+
+.message h2 {
+  font-size: 1.2rem;
+}
+
+.score {
+  font-size: 2.5rem;
+  line-height: 1.3;
+}
+
+.tick {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid #899189;
+  border-radius: 0.4rem;
+}
+
+.tick svg {
+  width: 1rem;
+  fill: none;
+  stroke: transparent;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.tick.on {
+  border-color: var(--theme);
+  background: var(--theme);
+}
+
+.tick.on svg {
+  stroke: white;
+}
+
+/* Sheets */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  visibility: hidden;
+  background: rgb(28 33 28 / 0.4);
+  transition: opacity 0.22s, visibility 0s 0.22s;
+}
+
+.backdrop.shown {
+  visibility: visible;
+  transition: opacity 0.22s;
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 28rem;
+  max-height: 85dvh;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-radius: 1rem 1rem 0 0;
+  outline: 0;
+  background: white;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.backdrop.moving,
+.moving .sheet {
+  transition: none;
+}
+
+.grip {
+  flex-shrink: 0;
+  width: 3rem;
+  height: 0.3rem;
+  margin: 0.75rem auto 0.5rem;
+  border-radius: 1rem;
+  background: var(--line);
+}
+
+.sheet header {
+  padding: 0 1.25rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  touch-action: none;
+  cursor: grab;
+}
+
+.sheet h2 {
+  font-size: 1.2rem;
+}
+
+.scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.switches {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--tint);
+  font-size: 0.9rem;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.switch::after {
+  content: "";
+  flex-shrink: 0;
+  width: 2.6rem;
+  height: 1.5rem;
+  border-radius: 1rem;
+  background: radial-gradient(circle at 0.75rem, white 0.52rem, transparent 0.56rem) #899189;
+  transition: background-position 0.15s, background-color 0.15s;
+}
+
+.switch[aria-checked="true"]::after {
+  background: radial-gradient(circle at 1.85rem, white 0.52rem, transparent 0.56rem) var(--theme);
+}
+
+.sheet ul {
+  padding: 0 1.25rem;
+  list-style: none;
+}
+
+.sheet li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3rem;
+}
+
+.sheet li + li {
+  border-top: 1px solid var(--line);
+}
+
+.word {
+  display: flex;
+  flex: 1;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  text-align: left;
+}
+
+.word b {
+  width: 1.5rem;
+  color: var(--theme-dark);
+  text-align: center;
+}
+
+.word span {
+  text-transform: uppercase;
+}
+
+.word .hidden {
+  color: var(--muted);
+}
+
+.settings {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem 1.25rem 1.75rem;
+}
+
+.settings summary {
+  width: fit-content;
+  color: var(--muted);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.settings details .switch {
+  width: 100%;
+  margin: 1rem 0 0.75rem;
+}
+
+.action {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--line);
+  color: var(--theme-dark);
+  text-align: left;
+}
+
+.action span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.danger {
+  color: var(--red);
+}
+
+/* On a desktop: in the middle */
+@media (min-width: 40rem) {
+  .backdrop {
+    align-items: center;
+  }
+
+  .sheet {
+    border-radius: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
